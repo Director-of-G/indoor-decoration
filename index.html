@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>石景山 · 机器人实验室布局</title>
+
+<meta name="theme-color" content="#125953">
+<meta name="description" content="石景山机器人实验室 202 的交互式三维布局和室内漫游">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="studio.css">
+<link rel="preload" href="models.json" as="fetch" crossorigin>
+<script src="delivery.js" defer></script><script src="studio.js" defer></script>
+<main>
+<header><div class="row"><div class="logo"><svg width="28" viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="1.6"><path d="M3 10 16 3 29 10 16 17Z M3 10V23L16 30 29 23V10M16 17V30M9 7 22 14V27M9 13V26"/></svg></div><div><h1>石景山机器人实验室</h1><small>11 / 202　 ·　 LAYOUT STUDIO</small></div></div>
+<nav><button>三维布置</button><button>平面布置</button><button>室内漫游</button></nav>
+<div class="row"><button id="browse" disabled>＋ 家具与设备库</button><button id="undo" title="Ctrl + Z">↶ 撤销</button><button id="redo" title="Ctrl + Y">↷</button><button id="openSide">属性</button><button id="save" class="primary">保存方案</button><button id="more">文件 ▾</button></div>
+<div id="popup" hidden><button id="download">导出方案 JSON</button><button id="upload">打开方案 JSON</button><button id="glb">导出当前三维模型 GLB</button><button id="shot">保存视图 PNG</button><button id="reset">恢复初始布局</button><button id="about">模型来源与操作说明</button></div></header>
+<div id="body"><section><canvas></canvas><svg id="labels"></svg><button id="handle" hidden title="拖动旋转">↻</button>
+<div id="tools"><button id="edit" class="on">选择 / 移动</button><button id="orbit">看视角</button><button id="ruler">两点测距</button><button id="grid">网格</button><button id="camshow">动捕</button><button id="tech">管线</button><button id="ports">点位</button></div>
+<div id="places" hidden></div>
+<div id="comfort" hidden><button id="roomToggle" title="仅隐藏可编辑物件，保留原装修与灯光">空房对照</button><button id="lightsButton">光照调节</button><button id="quality" class="on" title="切换高画质与流畅模式">高画质</button>
+<button id="immersive" title="按 Esc 恢复编辑界面">沉浸漫游</button>
+<div id="lightPanel" hidden><label>自然光 <input type="range" min="10" max="160" value="100" id="skyLevel"><output id="skyNumber">100%</output></label><label>室内灯 <input type="range" min="0" max="145" value="100" id="lampLevel"><output id="lampNumber">100%</output></label><button id="normalLight">恢复默认</button></div>
+</div>
+<div id="magnify"><button id="minus">−</button><span id="pct">100%</span><button id="plus">＋</button><button id="home">全景</button><button id="center">聚焦选中</button></div>
+<div id="legend" hidden>蓝 C · 网络　紫 W · Wi-Fi　棕色 · 强电　绿 + · 拟增网口</div>
+<div id="toast" hidden></div><div id="loader"><div id="loadingPanel"><span id="transfer">正在连接实验室…</span><progress id="bar" value="0" max="100"></progress></div></div></section>
+<aside><h2>物件属性</h2><select id="object"></select><div id="actions"><button id="duplicate">复制</button><button id="deleteItem" title="Delete · 保留附件">删除</button><button id="inspect">单独查看</button><button id="locate">定位物件</button></div>
+<div id="panel" class="block"><h3>模型外廓 · 宽 × 深 × 高（mm）</h3><div class="value" id="dims"></div><div class="sub" id="desc"></div>
+<span id="badge"></span><a id="sku" href="#" target="_blank" rel="noreferrer" hidden></a>
+<div id="swap" hidden><select id="style" aria-label="原位更换宜家型号"></select></div>
+<div id="sizing" class="block" hidden><h3>修改尺寸 · mm</h3>
+<div class="fields"><label>长 / 宽<input id="widthMM" type="number" step="1" max="18000"></label><label>深<input id="depthMM" type="number" step="1" max="12000"></label><label><span id="hlabel">高</span><input id="heightMM" type="number" step="1" max="8000"></label></div>
+<div class="row"><button id="resize" class="primary">应用尺寸</button><button id="normal">还原尺寸</button></div></div>
+<div class="block"><div class="fields"><label>中心 X · mm<input id="x" type="number" step="1"></label><label>中心 Y · mm<input id="y" type="number" step="1"></label><label>底部 Z · mm<input id="z" type="number" step="1"></label><label>旋转角 · °<input id="deg" type="number" step="0.1"></label></div>
+<div class="row"><button id="left">↶ 15°</button><button id="right">↷ 15°</button><button id="turn">↷ 90°</button></div>
+<div class="row"><button id="drop">放到地面</button><button id="restore">复位物件</button></div>
+<div class="row"><label><input type="checkbox" id="lock"> 锁定位置</label><label><input type="checkbox" id="linked" checked> 联动附件</label></div>
+<div class="row"><label for="snap">拖动步长</label><select id="snap"><option value="1">自由</option><option value="10" selected>10 mm</option><option value="50">50 mm</option><option value="100">100 mm</option></select></div>
+<div id="warning" hidden></div><p class="sub" id="axis">原点在 48 轴与图下侧墙内面的交点。X 向右，Y 向上。角度以初始姿态为零。</p></div></div>
+<h2>我的方案</h2><input id="scheme" value="实验室方案 01" maxlength="50" aria-label="方案名称"><div class="row"><button id="keep" class="primary">保存到本机</button><button id="backup">导出 JSON</button></div>
+<div class="row"><select id="named" style="margin:0"><option>本机方案</option></select><button id="recall" style="flex:0">载入</button></div><p class="sub">方案仅保存在此浏览器。跨设备或从本地编辑器迁移时请导出并打开 JSON。</p><button id="guide" style="width:100%">操作说明与模型来源</button>
+</aside></div>
+<footer><span id="status">正在准备模型</span><span id="help">拖动物件移动 · 拖空白处旋转 · 右键平移 · 滚轮缩放</span></footer>
+</main>
+<input type="file" id="file" accept=".json" hidden>
+<dialog><button style="float:right" onclick="this.parentNode.close()">关闭</button><h2>布局编辑与模型来源</h2><p>室内漫游可对照空房、调节自然光与室内灯。高画质开启地砖和隔断实时倒影，流畅模式降低分辨率并简化反射。窗外楼体、连廊及树木按实景可见范围推估。空房开关只改变漫游显示。GLB 导出包含室内几何与材质，实时光影、园区外景与光照滑块仅用于编辑器预览。</p><p>在三维或平面图里直接拖动物件。绿色圆柄旋转，按住 Shift 以 15° 为步长。方向键微移，R 旋转 15°，Esc 退出测距或单独查看。两点测距计算水平投影距离。双击物件可聚焦。</p>
+<p>在家具与设备库中点图片添加。Ctrl + D 复制，Delete 删除，Ctrl + Z 撤销。复制时勾选联动可带上附件，删除时只删除当前选中物件。换款会替换整个家具模型，原桌上自带的显示器等会随旧桌移除。联动的独立小车会保留。</p>
+<p>长与深沿物件局部方向。输入毫米数后按 Enter 或点击应用尺寸。带设备的桌台可调整台面高度，外廓包含桌上的设备。变更尺寸会按比例调整模型部分构件，仅用于布局估算。米特丛书桌默认台面高 750 mm。选购前请核对商品页面、在售状态和实际安装条件。</p><p>默认移动防震台、货架、G1 底座、检修台时，随附设备一起移动。也可单选附件调整位置。锁定的附件不会跟随。训练面初始锁定。选择动捕相机后可移动或水平转向。面积重叠提示只对部分落地物件与墙体作平面估查，未核验运动包络、通行规范和吊装。</p>
+<p>外廓按当前姿态的网格计算，含桌上设备、椅背或安装杆。独立查看仅改变显示。导出的 GLB 包含完整模型，重新编辑布局请用 JSON。机电点位按施工图示意。</p>
+<p><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots" target="_blank" rel="noreferrer">宇树 Go2 与 G1 29 DOF</a>、<a href="https://github.com/AuboRobot/aubo_description" target="_blank" rel="noreferrer">遨博 AUBO-i5</a> 使用厂商 URDF 和外观网格。姿态、配色与安装为示意，未装末端夹具。其余设备、办公家具与内饰使用自建网格。屏幕显示模拟界面。参考外观包括 <a href="https://www.hoire.cn/Product/MR1000" target="_blank" rel="noreferrer">MR1000</a> 轮式雷达版、<a href="https://www.dji.com/robomaster-ep/specs" target="_blank" rel="noreferrer">RoboMaster EP</a> 机械臂夹爪版、<a href="https://en.nokov.com/products/motion-capture-cameras/mars-series.html" target="_blank" rel="noreferrer">NOKOV Mars</a>。沿用原方案外廓，具体配件、安装孔位与产品细节需以实物为准。</p><details><summary>来源及许可</summary><pre id="license" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details></dialog>
+
+<dialog id="library"><div class="top"><div class="row"><h2>家具与设备库</h2><span id="total"></span><input type="search" id="query" placeholder="搜索名称、型号、货号或尺寸" aria-label="搜索家具与设备"><button onclick="this.closest('dialog').close()" aria-label="关闭库">✕</button></div><div id="filters"></div></div>
+<div id="listing"><div id="cards"></div><div id="empty" hidden>未找到匹配的物件，请试试其他关键词或分类。</div></div>
+<div class="note">点击图片或「添加」放入当前布局。宜家款按商品尺寸建模，外观为示意，点击货号可查看宜家中国商品页。桌台标注台面高度。</div></dialog>
+
+</html>
